@@ -112,6 +112,7 @@ Detalhes em [`docs/modo-web.md`](docs/modo-web.md).
 | Kopia        | Backup com deduplicação e criptografia|     `51515` | [docs/kopia.md](docs/kopia.md)                              |
 | Forgejo      | Servidor Git self-hosted              | `3044 / 222` | [docs/forgejo.md](docs/forgejo.md)                          |
 | Glances      | Monitoramento de sistema em tempo real|     `61208` | [docs/glances.md](docs/glances.md)                          |
+| Diun         | Notificação de novas versões de imagens Docker |           — | [docs/diun.md](docs/diun.md)                               |
 | Immich       | Backup e galeria de fotos e vídeos    |      `2283` | [docs/immich.md](docs/immich.md)                            |
 | Links Hub    | Página minimalista com seus sites favoritos |  `5000` | [docs/links-hub.md](docs/links-hub.md)                      |
 | FreshRSS     | Agregador de feeds RSS                |      `8083` | [docs/freshrss.md](docs/freshrss.md)                        |
@@ -198,6 +199,7 @@ Guia completo de instalação do Docker:
 * [Speedtest Tracker](docs/speedtest-tracker.md)
 * [LibreSpeed](docs/librespeed.md)
 * [Glances](docs/glances.md)
+* [Diun](docs/diun.md)
 * [Loger — auditoria do servidor](docs/loger.md)
 
 ### Serviços

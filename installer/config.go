@@ -10,6 +10,7 @@ const MIN_DISK_SPACE_MEDIA_GB = 5
 
 var SERVICE_SUBDIRS = map[string][]string{
 	"AdGuard Home":      {"adguard/conf", "adguard/work"},
+	"Diun":              {"diun/data"},
 	"Dockge":            {"dockge/data", "dockge/stacks"},
 	"File Browser":      {"filebrowser/config", "filebrowser/database"},
 	"Forgejo":           {"forgejo/data"},

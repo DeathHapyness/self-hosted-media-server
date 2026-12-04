@@ -116,6 +116,7 @@ Details in [`docs/modo-web.md`](docs/modo-web.md) (Portuguese).
 | Kopia        | Backup with deduplication and encryption |  `51515` | [docs/kopia.md](docs/kopia.md)                             |
 | Forgejo      | Self-hosted Git server                | `3044 / 222` | [docs/forgejo.md](docs/forgejo.md)                        |
 | Glances      | Real-time system monitoring           |     `61208` | [docs/glances.md](docs/glances.md)                         |
+| Diun         | Docker image update notifications |           — | [docs/diun.md](docs/diun.md)                               |
 | Immich       | Photo and video backup and gallery    |      `2283` | [docs/immich.md](docs/immich.md)                           |
 | Links Hub    | Minimal page with your favorite sites |      `5000` | [docs/links-hub.md](docs/links-hub.md)                     |
 | FreshRSS     | RSS feed aggregator                   |      `8083` | [docs/freshrss.md](docs/freshrss.md)                       |
@@ -204,6 +205,7 @@ All documents below are in Portuguese.
 * [Speedtest Tracker](docs/speedtest-tracker.md)
 * [LibreSpeed](docs/librespeed.md)
 * [Glances](docs/glances.md)
+* [Diun](docs/diun.md)
 * [Loger — server auditing](docs/loger.md)
 
 ### Services
