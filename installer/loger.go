@@ -183,14 +183,21 @@ func desinstalarLoger() {
 	}
 
 	ini := initDoSistema()
+	var iniWeb *initLoger
+	if logerWebInstalado() {
+		iniWeb = initWebDoSistema(LOGER_WEB_LOCAL)
+	}
 	var alvos []string
-	for _, alvo := range append(arquivosServicoLoger(), LOGER_BIN) {
+	for _, alvo := range append(append(arquivosServicoLoger(), arquivosServicoLogerWeb()...), LOGER_WEB_TOKEN, LOGER_BIN) {
 		if existeLink(alvo) {
 			alvos = append(alvos, alvo)
 		}
 	}
 
 	if DRY_RUN {
+		if iniWeb != nil && len(iniWeb.desativar) > 0 {
+			PrintInfo(Tr("[dry-run] rodaria: ", "[dry-run] would run: ") + juntarComandos(iniWeb.desativar))
+		}
 		if ini != nil && len(ini.desativar) > 0 {
 			PrintInfo(Tr("[dry-run] rodaria: ", "[dry-run] would run: ") + juntarComandos(ini.desativar))
 		}
@@ -198,6 +205,11 @@ func desinstalarLoger() {
 		return
 	}
 
+	if iniWeb != nil {
+		if stderr, err := rodarComandos(iniWeb.desativar); err != nil {
+			slog.Warn("Stopping loger-web failed", "init", iniWeb.nome, "stderr", stderr)
+		}
+	}
 	if ini != nil {
 		if stderr, err := rodarComandos(ini.desativar); err != nil {
 			slog.Warn("Stopping loger failed", "init", ini.nome, "stderr", stderr)

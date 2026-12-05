@@ -113,7 +113,9 @@ para a internet. Detalhes, recomendações de segurança e solução de problema
 - Instala o [Loger](loger.md) (auditoria do servidor) por padrão, direto no
   host como serviço do systemd. Ele não aparece na lista de serviços: depois
   dela, o instalador pergunta `Manter o Loger ativado? [S/n]`. Enter mantém;
-  `n` desativa.
+  `n` desativa. Se o Loger ficar ativado, o instalador ainda oferece, como
+  opcional, a interface web dele (`Ativar a interface web do Loger? [s/N]`,
+  desligada por padrão).
 - Grava um log em `/var/log/media-server-installer.log` e um histórico em
   `installer/json/media-server-history.json`.
 - Permite escolher entre Docker e Podman.

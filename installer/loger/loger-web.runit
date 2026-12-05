@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/local/bin/loger web -l {{ENDERECO}} 2>&1

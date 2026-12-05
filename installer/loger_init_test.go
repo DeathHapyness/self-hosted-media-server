@@ -134,3 +134,66 @@ func TestJuntarComandos(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestDetectarInitLogerWeb(t *testing.T) {
+	casos := []struct {
+		nome    string
+		dirs    []string
+		bins    []string
+		arquivo string
+		link    string
+	}{
+		{"systemd", []string{"/run/systemd/system"}, []string{"systemctl"}, LOGER_WEB_UNIT, ""},
+		{"openrc", []string{"/run/openrc"}, []string{"rc-update", "rc-service"}, LOGER_WEB_OPENRC, ""},
+		{"runit void", []string{"/var/service"}, []string{"sv", "runsvdir"}, "/etc/sv/loger-web/run", "/var/service/loger-web"},
+		{"runit artix", []string{"/etc/runit/sv", "/run/runit/service"}, []string{"sv", "runsvdir"}, "/etc/runit/sv/loger-web/run", "/run/runit/service/loger-web"},
+	}
+	for _, c := range casos {
+		t.Run(c.nome, func(t *testing.T) {
+			dir, bin := ambiente(c.dirs, c.bins)
+			i := detectarInitLogerWeb(LOGER_WEB_REDE, dir, bin)
+			if i == nil {
+				t.Fatal("esperava um init")
+			}
+			if i.arquivo != c.arquivo || i.link != c.link {
+				t.Fatalf("veio %s %s", i.arquivo, i.link)
+			}
+			if strings.Contains(i.conteudo, "{{") {
+				t.Fatalf("placeholder sem substituir: %s", i.conteudo)
+			}
+			if !strings.Contains(i.conteudo, "web -l "+LOGER_WEB_REDE) {
+				t.Fatalf("endereço não foi para o serviço: %s", i.conteudo)
+			}
+			if strings.Contains(i.conteudo, "loger daemon") {
+				t.Fatalf("o serviço web não pode rodar o daemon: %s", i.conteudo)
+			}
+			if i.status == "" || i.logs == "" || len(i.desativar) == 0 {
+				t.Fatal("faltam status, logs ou desativar")
+			}
+			for _, cmd := range append(append([][]string{}, i.ativar...), i.desativar...) {
+				if strings.Join(cmd, " ") == "systemctl enable --now loger" {
+					t.Fatalf("mexeu no serviço do daemon: %v", cmd)
+				}
+			}
+		})
+	}
+	dir, bin := ambiente(nil, nil)
+	if detectarInitLogerWeb(LOGER_WEB_LOCAL, dir, bin) != nil {
+		t.Fatal("sem init suportado deve ser nil")
+	}
+}
+
+func TestServicoWebNaoColideComDaemon(t *testing.T) {
+	dir, bin := ambiente([]string{"/run/systemd/system"}, []string{"systemctl"})
+	d, w := detectarInitLoger(dir, bin), detectarInitLogerWeb(LOGER_WEB_LOCAL, dir, bin)
+	if d.arquivo == w.arquivo {
+		t.Fatal("daemon e web não podem usar o mesmo arquivo")
+	}
+	for _, alvo := range arquivosServicoLogerWeb() {
+		for _, outro := range arquivosServicoLoger() {
+			if alvo == outro {
+				t.Fatalf("%s está nas duas listas", alvo)
+			}
+		}
+	}
+}

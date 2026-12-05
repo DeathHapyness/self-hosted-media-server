@@ -40,7 +40,9 @@
 19. Instala por padrão o [Loger](loger.md) (auditoria do servidor) direto no
     host, como serviço do systemd (não é container). Ele fica fora da lista
     numerada de serviços e o instalador pergunta `Manter o Loger ativado? [S/n]`;
-    basta responder `n` para não instalá-lo.
+    basta responder `n` para não instalá-lo. Se o Loger for instalado, o
+    instalador pergunta também, como opcional (padrão: não), se deve instalar a
+    interface web dele, e se ela abre só neste servidor ou na rede local.
 20. Grava um histórico em JSON dentro de [`installer/json`](../installer/json),
     para auditoria do instalador, e um log em `/var/log/media-server-installer.log`.
 

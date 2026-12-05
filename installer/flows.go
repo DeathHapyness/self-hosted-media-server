@@ -56,6 +56,10 @@ func etapasInstalacao() (map[string]string, error) {
 	composeFiles := escolherServicos(todosCompose)
 	Registrar("services_selected", "services", nomesOrdenados(composeFiles))
 	ativarLoger := perguntarLoger()
+	enderecoLogerWeb := ""
+	if ativarLoger {
+		enderecoLogerWeb = perguntarLogerWeb()
+	}
 	if err := checkPorts(composeFiles); err != nil {
 		return nil, err
 	}
@@ -73,6 +77,9 @@ func etapasInstalacao() (map[string]string, error) {
 	}
 	if ativarLoger {
 		instalarLoger()
+		if enderecoLogerWeb != "" {
+			instalarLogerWeb(enderecoLogerWeb)
+		}
 	}
 	return composeFiles, nil
 }

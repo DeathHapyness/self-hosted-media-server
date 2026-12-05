@@ -16,10 +16,27 @@ var logerOpenRC string
 //go:embed loger/loger.runit
 var logerRunit string
 
+//go:embed loger/loger-web.service
+var logerWebUnit string
+
+//go:embed loger/loger-web.openrc
+var logerWebOpenRC string
+
+//go:embed loger/loger-web.runit
+var logerWebRunit string
+
 const (
-	LOGER_UNIT   = "/etc/systemd/system/loger.service"
-	LOGER_OPENRC = "/etc/init.d/loger"
+	LOGER_UNIT       = "/etc/systemd/system/loger.service"
+	LOGER_OPENRC     = "/etc/init.d/loger"
+	LOGER_WEB_UNIT   = "/etc/systemd/system/loger-web.service"
+	LOGER_WEB_OPENRC = "/etc/init.d/loger-web"
 )
+
+type modelosInit struct {
+	unit   string
+	openrc string
+	runit  string
+}
 
 type initLoger struct {
 	nome        string
@@ -35,29 +52,38 @@ type initLoger struct {
 }
 
 func detectarInitLoger(dir func(string) bool, bin func(string) bool) *initLoger {
+	return detectarInit("loger", modelosInit{logerUnit, logerOpenRC, logerRunit}, dir, bin)
+}
+
+func detectarInitLogerWeb(endereco string, dir func(string) bool, bin func(string) bool) *initLoger {
+	sub := strings.NewReplacer("{{ENDERECO}}", endereco)
+	return detectarInit("loger-web", modelosInit{sub.Replace(logerWebUnit), sub.Replace(logerWebOpenRC), sub.Replace(logerWebRunit)}, dir, bin)
+}
+
+func detectarInit(servico string, m modelosInit, dir func(string) bool, bin func(string) bool) *initLoger {
 	switch {
 	case dir("/run/systemd/system") && bin("systemctl"):
 		return &initLoger{
 			nome:        "systemd",
-			arquivo:     LOGER_UNIT,
-			conteudo:    logerUnit,
+			arquivo:     "/etc/systemd/system/" + servico + ".service",
+			conteudo:    m.unit,
 			modo:        0o644,
-			ativar:      [][]string{{"systemctl", "daemon-reload"}, {"systemctl", "enable", "--now", "loger"}},
-			desativar:   [][]string{{"systemctl", "disable", "--now", "loger"}},
+			ativar:      [][]string{{"systemctl", "daemon-reload"}, {"systemctl", "enable", "--now", servico}},
+			desativar:   [][]string{{"systemctl", "disable", "--now", servico}},
 			aposRemover: [][]string{{"systemctl", "daemon-reload"}},
-			status:      "systemctl status loger",
-			logs:        "journalctl -u loger -n 50",
+			status:      "systemctl status " + servico,
+			logs:        "journalctl -u " + servico + " -n 50",
 		}
 	case dir("/run/openrc") && bin("rc-update") && bin("rc-service"):
 		return &initLoger{
 			nome:      "OpenRC",
-			arquivo:   LOGER_OPENRC,
-			conteudo:  logerOpenRC,
+			arquivo:   "/etc/init.d/" + servico,
+			conteudo:  m.openrc,
 			modo:      0o755,
-			ativar:    [][]string{{"rc-update", "add", "loger", "default"}, {"rc-service", "loger", "start"}},
-			desativar: [][]string{{"rc-service", "loger", "stop"}, {"rc-update", "del", "loger", "default"}},
-			status:    "rc-service loger status",
-			logs:      "rc-service loger status",
+			ativar:    [][]string{{"rc-update", "add", servico, "default"}, {"rc-service", servico, "start"}},
+			desativar: [][]string{{"rc-service", servico, "stop"}, {"rc-update", "del", servico, "default"}},
+			status:    "rc-service " + servico + " status",
+			logs:      "rc-service " + servico + " status",
 		}
 	case bin("sv") && bin("runsvdir"):
 		base, servicos := pastasRunit(dir)
@@ -66,13 +92,13 @@ func detectarInitLoger(dir func(string) bool, bin func(string) bool) *initLoger 
 		}
 		return &initLoger{
 			nome:      "runit",
-			arquivo:   filepath.Join(base, "loger", "run"),
-			conteudo:  logerRunit,
+			arquivo:   filepath.Join(base, servico, "run"),
+			conteudo:  m.runit,
 			modo:      0o755,
-			link:      filepath.Join(servicos, "loger"),
-			desativar: [][]string{{"sv", "down", "loger"}},
-			status:    "sv status loger",
-			logs:      "sv status loger",
+			link:      filepath.Join(servicos, servico),
+			desativar: [][]string{{"sv", "down", servico}},
+			status:    "sv status " + servico,
+			logs:      "sv status " + servico,
 		}
 	}
 	return nil
@@ -99,6 +125,18 @@ func arquivosServicoLoger() []string {
 		"/etc/runit/sv/loger",
 		LOGER_OPENRC,
 		LOGER_UNIT,
+	}
+}
+
+func arquivosServicoLogerWeb() []string {
+	return []string{
+		"/var/service/loger-web",
+		"/etc/service/loger-web",
+		"/run/runit/service/loger-web",
+		"/etc/sv/loger-web",
+		"/etc/runit/sv/loger-web",
+		LOGER_WEB_OPENRC,
+		LOGER_WEB_UNIT,
 	}
 }
 

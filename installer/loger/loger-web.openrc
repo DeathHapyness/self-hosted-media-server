@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+
+name="loger-web"
+description="Loger - interface web (somente leitura)"
+command="/usr/local/bin/loger"
+command_args="web -l {{ENDERECO}}"
+supervisor="supervise-daemon"
+respawn_delay=2
+respawn_max=0
+
+depend() {
+	need localmount
+	use net
+	after loger
+}

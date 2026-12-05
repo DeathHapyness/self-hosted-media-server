@@ -1,0 +1,15 @@
+[Unit]
+Description=Loger - interface web (somente leitura)
+After=loger.service
+Wants=loger.service
+
+[Service]
+ExecStart=/usr/local/bin/loger web -l {{ENDERECO}}
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

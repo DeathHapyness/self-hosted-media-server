@@ -25,6 +25,45 @@ Manter o Loger ativado? [S/n]:
 
 No modo web, a mesma pergunta aparece com os botões **Sim** / **Não**.
 
+## Interface web (opcional)
+
+O Loger tem uma interface web, somente leitura, para ver logins, alertas,
+sessões com os comandos de cada uma, falhas de SSH, rede, arquivos, contas e a
+integridade da corrente de hashes. Ela é **opcional e vem desligada**: se o
+Loger ficar ativado, o instalador pergunta logo em seguida:
+
+```text
+Ativar a interface web do Loger? [s/N]:
+Liberar o acesso pela rede local, e não só neste servidor? [s/N]:
+```
+
+- `Enter` ou `n` na primeira: nada é instalado, o Loger segue só pelo terminal.
+- `s` na primeira e `Enter` na segunda: abre só neste servidor, em
+  `http://127.0.0.1:8686`.
+- `s` nas duas: escuta em `0.0.0.0:8686`, acessível por qualquer aparelho da
+  rede local. Não há HTTPS: para acesso de fora, use VPN (Tailscale) ou um
+  proxy reverso com HTTPS.
+
+No modo web do instalador, as mesmas perguntas aparecem com botões
+**Sim** / **Não**.
+
+A interface roda como um serviço separado (`loger-web`) no mesmo init do
+Loger (systemd, OpenRC ou runit), então se ela cair a coleta continua. O
+acesso exige um token, criado na primeira subida em `/etc/loger/web.token`:
+
+```bash
+sudo cat /etc/loger/web.token
+```
+
+Abra `http://ENDEREÇO:8686/?token=TOKEN`. O navegador troca o token por um
+cookie e a URL é limpa. Se a imagem do Loger instalada for antiga e não tiver o
+comando `loger web`, o instalador avisa e não instala o serviço. Para
+atualizar: `sudo rm /usr/local/bin/loger` e rode o instalador de novo.
+
+Na desinstalação do Loger, o serviço `loger-web` e o token são removidos
+junto. Detalhes da interface no
+[README do projeto](https://github.com/DeathHapyness/Loger).
+
 ## O que o instalador faz
 
 1. Baixa a imagem `ghcr.io/deathhapyness/loger:latest` e copia o binário dela
