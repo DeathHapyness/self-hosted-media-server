@@ -186,6 +186,7 @@ All documents below are in Portuguese.
 * [Docker installation](docs/docker.md)
 * [Tailscale](docs/tailscale.md)
 * [Troubleshooting](docs/troubleshooting.md)
+* [Installation check (doctor)](docs/doctor.md)
 
 ### Media
 

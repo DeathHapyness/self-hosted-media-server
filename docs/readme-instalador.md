@@ -80,6 +80,10 @@ Ao iniciar, o instalador pergunta o idioma (`1) Português` / `2) English`); Ent
 
 O log (`/var/log/media-server-installer.log`) e o histórico (`installer/json/media-server-history.json`) são sempre gravados em inglês, qualquer que seja o idioma escolhido. Um histórico antigo, com chaves em português, é convertido automaticamente na primeira execução.
 
+### Verificar a instalação
+
+Depois de instalar, `sudo ./instalador-linux-amd64 doctor` confere containers, portas, diretórios, disco, `.env`, VPN e DNS e imprime um relatório. Com `--json` a saída é estruturada, e o código de saída é `0` (tudo ok), `1` (avisos) ou `2` (falhas). A mesma verificação está no menu, na opção `5) Verificar instalação`, também disponível no modo web. Detalhes em [`doctor.md`](doctor.md).
+
 ### Modo terminal ou modo web
 
 Ao iniciar, o instalador pergunta como você quer usá-lo:

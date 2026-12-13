@@ -180,6 +180,7 @@ Guia completo de instalação do Docker:
 * [Instalação do Docker](docs/docker.md)
 * [Tailscale](docs/tailscale.md)
 * [Troubleshooting](docs/troubleshooting.md)
+* [Verificação da instalação (doctor)](docs/doctor.md)
 
 ### Mídia
 
