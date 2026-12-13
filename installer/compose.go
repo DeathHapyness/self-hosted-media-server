@@ -46,7 +46,7 @@ func isDir(caminho string) bool {
 	return err == nil && info.IsDir()
 }
 
-func nomesOrdenados(m map[string]string) []string {
+func nomesOrdenados[V any](m map[string]V) []string {
 	return slices.Sorted(maps.Keys(m))
 }
 
