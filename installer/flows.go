@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-var opcoesMenu = map[string]string{"1": "install", "2": "uninstall", "3": "media disk", "4": "language", "5": "exit"}
+var opcoesMenu = map[string]string{"1": "install", "2": "uninstall", "3": "media disk", "4": "language", "5": "health check", "6": "exit"}
 
 func interromperInstalacao(motivo string) {
 	PrintText(fmt.Sprintf("\n%s\n\n", ColorText(Tr("Instalação interrompida.", "Installation aborted."), RED+BOLD)))
@@ -193,7 +193,8 @@ func MainMenu() {
 		PrintInfo(Tr("2) Desinstalar serviços", "2) Uninstall services"))
 		PrintInfo(fmt.Sprintf(Tr("3) Gerenciar disco de mídia (%s)", "3) Manage media disk (%s)"), MEDIA_DIR))
 		PrintInfo("4) Idioma / Language")
-		PrintInfo(Tr("5) Sair", "5) Exit"))
+		PrintInfo(Tr("5) Verificar instalação", "5) Check installation"))
+		PrintInfo(Tr("6) Sair", "6) Exit"))
 
 		escolha := readLine(Tr("\nEscolha uma opção: ", "\nChoose an option: "))
 		slog.Info("Option chosen", "option", escolha)
@@ -216,6 +217,9 @@ func MainMenu() {
 		case "4":
 			EscolherIdioma()
 		case "5":
+			fluxoVerificarSaude()
+			pressEnterToContinue()
+		case "6":
 			PrintInfo(Tr("Até mais!", "Goodbye!"))
 			return
 		default:

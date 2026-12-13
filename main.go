@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -29,7 +30,36 @@ func main() {
 	os.Exit(run())
 }
 
+func executarDoctor(args []string) int {
+	fs := flag.NewFlagSet("doctor", flag.ExitOnError)
+	saidaJSON := fs.Bool("json", false, "Print the report as JSON / Imprime o relatório em JSON.")
+	fs.Parse(args)
+
+	slog.SetDefault(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if idioma := installer.IdiomaDoAmbiente(); idioma != "" {
+		installer.IDIOMA = idioma
+	}
+	installer.CONTAINER_ENGINE = installer.MotorPadrao()
+
+	relatorio := installer.VerificarSaude()
+	if *saidaJSON {
+		dados, err := relatorio.JSON()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 2
+		}
+		fmt.Println(string(dados))
+	} else {
+		relatorio.Imprimir()
+	}
+	return relatorio.CodigoSaida()
+}
+
 func run() (codigo int) {
+	if len(os.Args) > 1 && os.Args[1] == "doctor" {
+		return executarDoctor(os.Args[2:])
+	}
+
 	flag.BoolVar(&installer.DRY_RUN, "dry-run", false,
 		"Simulate every action without changing anything / Simula todas as ações sem executar nada de fato.")
 	portaWeb := flag.Int("web-porta", 8787, "Web UI port (browser mode); 0 picks a free port / Porta da interface web; 0 escolhe uma porta livre.")
